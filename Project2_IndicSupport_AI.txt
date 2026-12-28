@@ -1,0 +1,89 @@
+PROJECT 2: IndicSupport AI
+===========================
+
+PROBLEM
+-------
+Regional-language and mixed-language (Hindi / Marathi / Hinglish) customer
+support tickets are hard to auto-classify and route. Most off-the-shelf
+classifiers are English-only, so companies serving Indian users struggle to
+automatically detect ticket intent (billing, technical, complaint, etc.)
+and urgency in their customers' native language/script mix.
+
+SOLUTION
+--------
+Fine-tune a small open-source LLM to classify support tickets by
+intent + urgency, in Hindi/Marathi/Hinglish, and serve it as a
+production inference API.
+
+TECH STACK
+----------
+- Language: Python
+- Deep learning: PyTorch
+- Model hub: Hugging Face
+- Fine-tuning method: LoRA / QLoRA
+- Base model: Llama 3.2 (1B/3B) or Phi-3 (small, fits free-tier GPU/Colab)
+- Baseline comparison: scikit-learn (TF-IDF + classical classifier)
+- Experiment tracking: MLflow or Weights & Biases
+- Model optimization: ONNX export
+- Serving: FastAPI
+- Containerization: Docker
+
+BUILD STEPS
+-----------
+1. Dataset creation (most time-consuming step — budget 2-3 weeks)
+   - Sources: scrape public forums, e-commerce review/complaint sections,
+     Twitter/X complaints, open Indic NLP datasets (e.g. IndicCorp, AI4Bharat)
+   - Mix real scraped data with synthetic data (generate via LLM prompting
+     for coverage of rare categories)
+   - Label each ticket: intent (billing/technical/complaint/general) +
+     urgency (low/medium/high)
+   - Aim for at least 1,500-3,000 labeled examples across categories
+
+2. Baseline model
+   - Build a quick TF-IDF + Logistic Regression / SVM baseline in
+     scikit-learn
+   - This gives you a "before" number to compare fine-tuning against
+
+3. Fine-tuning
+   - Use Hugging Face + PEFT library for LoRA/QLoRA fine-tuning on
+     Llama 3.2 1B/3B or Phi-3
+   - Train for intent + urgency classification (can do as one multi-task
+     head or two separate fine-tunes)
+   - Track every run in MLflow/W&B (hyperparameters, loss curves, metrics)
+
+4. Evaluation
+   - Compare fine-tuned model vs scikit-learn baseline vs base
+     (non-fine-tuned) LLM
+   - Report accuracy, F1-score (per class), and inference latency in a
+     clear table — this table is your strongest resume/interview asset
+
+5. Optimization
+   - Export fine-tuned model to ONNX for faster inference
+   - Benchmark latency before/after ONNX conversion
+
+6. Serving (FastAPI)
+   - POST /classify -> takes ticket text -> returns intent + urgency +
+     confidence score
+   - Add basic request logging
+
+7. Containerization & deployment
+   - Dockerize the FastAPI + model serving layer
+   - Deploy on free-tier cloud (Render/Railway/AWS free tier) or at least
+     have a working docker-compose demo
+
+8. Polish
+   - README with dataset description, methodology, and full metrics table
+   - Architecture diagram (data -> fine-tuning -> ONNX -> API)
+   - Short demo video showing live classification
+
+DELIVERABLE CHECKLIST
+----------------------
+[ ] 1,500-3,000 labeled tickets (real + synthetic mix)
+[ ] scikit-learn baseline built and scored
+[ ] LoRA/QLoRA fine-tuning completed on small model
+[ ] All experiments tracked in MLflow/W&B
+[ ] Before/after metrics table (accuracy, F1, latency)
+[ ] ONNX-optimized model
+[ ] FastAPI inference endpoint working
+[ ] Dockerized + deployed
+[ ] README + architecture diagram + demo video

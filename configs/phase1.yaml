@@ -1,0 +1,38 @@
+seed: 42
+
+dataset:
+  total_samples: 2400
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  output_dir: data/processed
+  language_weights:
+    hinglish: 0.40
+    hi: 0.35
+    mr: 0.25
+
+tfidf:
+  word_ngram_range: [1, 2]
+  char_ngram_range: [3, 5]
+  max_word_features: 12000
+  max_char_features: 18000
+  min_df: 2
+  sublinear_tf: true
+
+models:
+  - name: tfidf_logreg
+    classifier: logreg
+    C: 2.0
+    max_iter: 1000
+    class_weight: balanced
+  - name: tfidf_linearsvc
+    classifier: linearsvc
+    C: 1.0
+    max_iter: 2000
+    class_weight: balanced
+
+mlflow:
+  tracking_uri: sqlite:///mlruns/mlflow.db
+  experiment_name: indicsupport-phase1-baseline
+
+artifacts_dir: artifacts/phase1_baseline
