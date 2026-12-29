@@ -63,7 +63,36 @@ Every row in `data/processed/{tickets_full,train,val,test}.csv` follows this con
 
 ---
 
-## 3. Why We Benchmark Both Encoders & LLMs in Phase 2
+## 3. Current Dataset Snapshot (`v1` — `2,400` Tickets)
+
+* **Total rows:** `2,400` unique tickets (`train.csv`: `1,679`, `val.csv`: `360`, `test.csv`: `361`)
+* **Character length (`char_len`):** min `40`, 25th percentile `78`, median `89`, mean `89.8`, 75th percentile `102`, max `150`
+* **Urgency distribution:** `medium` (`938`), `high` (`857`), `low` (`605`)
+
+### Intent × Language Breakdown
+
+| Intent | Hindi (`hi`) | Hinglish (`hinglish`) | Marathi (`mr`) | Total |
+| :--- | :---: | :---: | :---: | :---: |
+| `billing` | 191 | 256 | 153 | **600** |
+| `complaint` | 232 | 203 | 165 | **600** |
+| `general` | 188 | 263 | 149 | **600** |
+| `technical` | 198 | 247 | 155 | **600** |
+| **Total** | **809** | **969** | **622** | **2,400** |
+
+### Representative Sample Tickets
+
+| Language | Intent | Urgency | Sample Text |
+| :--- | :--- | :--- | :--- |
+| `hi` | `technical` | `medium` | नोटिफिकेशन बंद हो गए हैं और ऑर्डर स्टेटस अपडेट नहीं हो रहा — जल्दी मदद करें। |
+| `hi` | `complaint` | `medium` | एक समस्या है: आपकी सर्विस बहुत धीमी है, हर बार #TXN-7712 जैसे ऑर्डर समय पर नहीं आते जल्दी मदद करें। |
+| `hinglish` | `complaint` | `medium` | Hi team, Repeatedly ticket raise kar raha hu subah se se par sirf automated reply milta hai update de dijiye. |
+| `hinglish` | `general` | `low` | Order #ORD-4821 ka delivery status aur expected date check karna tha — bas jaankari chahiye thi. |
+| `mr` | `general` | `medium` | एक अडचण आहे: ऑर्डर #ORD-4821 ची डिलिव्हरी स्थिती आणि अंदाजे तारीख तपासायची होती. |
+| `mr` | `general` | `low` | नमस्कार, mobile app मधून जीएसटी इनव्हॉइस पीडीएफ कशी डाउनलोड करावी. |
+
+---
+
+## 4. Why We Benchmark Both Encoders & LLMs in Phase 2
 Industry helpdesks (e.g., Flipkart, Swiggy, Freshworks) rarely deploy a generative decoder LLM alone for fixed-class routing due to autoregressive latency (`50–200+ ms`) and GPU cost. Instead, production systems use:
 1. **Multilingual Encoders (`IndicBERT` / `XLM-RoBERTa`) + ONNX INT8:** `10–30 ms` CPU inference, 3–5× cheaper per million requests.
 2. **Small Fine-Tuned LLMs (`Llama 3.2 1B` / `Qwen2.5` via QLoRA):** Strong zero/few-shot reasoning on ambiguous or multi-intent tickets, used as a **cascade fallback** when encoder confidence is `< 0.80`.
