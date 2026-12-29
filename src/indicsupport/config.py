@@ -64,3 +64,43 @@ def load_phase1_config(config_path: str | Path | None = None) -> Phase1Config:
         mlflow_experiment_name=str(mlf["experiment_name"]),
         artifacts_dir=artifacts_dir,
     )
+
+
+@dataclass(frozen=True)
+class Phase2Config:
+    """Typed configuration for Phase 2 encoder and LLM fine-tuning."""
+
+    seed: int
+    data_dir: Path
+    encoder: dict[str, Any]
+    llm: dict[str, Any]
+    mlflow_tracking_uri: str
+    mlflow_experiment_name: str
+
+
+def _resolve_path(p: str | Path) -> Path:
+    path = Path(p)
+    return path if path.is_absolute() else PROJECT_ROOT / path
+
+
+def load_phase2_config(config_path: str | Path | None = None) -> Phase2Config:
+    """Load Phase 2 YAML configuration, resolving relative paths against project root."""
+    path = Path(config_path) if config_path else PROJECT_ROOT / "configs" / "phase2.yaml"
+    with path.open("r", encoding="utf-8") as f:
+        raw = yaml.safe_load(f)
+
+    enc = dict(raw["encoder"])
+    enc["artifacts_dir"] = _resolve_path(enc["artifacts_dir"])
+
+    llm = dict(raw["llm"])
+    llm["artifacts_dir"] = _resolve_path(llm["artifacts_dir"])
+
+    mlf = raw["mlflow"]
+    return Phase2Config(
+        seed=int(raw["seed"]),
+        data_dir=_resolve_path(raw["data_dir"]),
+        encoder=enc,
+        llm=llm,
+        mlflow_tracking_uri=str(mlf["tracking_uri"]),
+        mlflow_experiment_name=str(mlf["experiment_name"]),
+    )

@@ -1,0 +1,31 @@
+seed: 42
+
+data_dir: data/processed
+
+encoder:
+  model_name: artifacts/hf_models/distilbert-mbert
+  max_length: 128
+  batch_size: 16
+  epochs: 3
+  learning_rate: 3.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  fp16: true
+  artifacts_dir: artifacts/phase2_encoder
+
+llm:
+  model_name: artifacts/hf_models/qwen2.5-0.5b-instruct
+  max_length: 256
+  batch_size: 4
+  grad_accum_steps: 4
+  epochs: 2
+  learning_rate: 2.0e-4
+  lora_r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  zero_shot_eval_limit: 120
+  artifacts_dir: artifacts/phase2_llm
+
+mlflow:
+  tracking_uri: sqlite:///mlruns/mlflow.db
+  experiment_name: indicsupport-phase2-transformers

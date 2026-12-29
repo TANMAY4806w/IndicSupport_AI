@@ -30,18 +30,21 @@ flowchart LR
 
 ---
 
-## Benchmark Results (Phase 1 — Baseline Complete)
+## Benchmark Results (Phase 1 & Phase 2 Complete)
 
-All Phase 1 experiments are tracked in MLflow (`indicsupport-phase1-baseline`) using a `FeatureUnion` of word n-grams `(1, 2)` and character n-grams `char_wb (3, 5)` on a stratified `70/15/15` split (`1,679` train / `360` val / `361` test):
+All experiments are tracked in MLflow (`indicsupport-phase1-baseline` and `indicsupport-phase2-transformers`) on the stratified `2,400`-ticket hybrid dataset (`1,679` train / `360` val / `361` test):
 
-| Model | Test Intent Acc | Test Intent Macro-F1 | Test Urgency Acc | Test Urgency Macro-F1 | CPU P50 Latency | CPU P95 Latency |
+| Model | Test Intent Acc | Test Intent Macro-F1 | Test Urgency Acc | Test Urgency Macro-F1 | P50 Latency | P95 Latency |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `tfidf_logreg` | `1.0000` | `1.0000` | `0.9668` | `0.9674` | `2.33 ms` | `3.99 ms` |
-| `tfidf_linearsvc` | `1.0000` | `1.0000` | `0.9640` | `0.9641` | `4.91 ms` | `7.39 ms` |
-| Indic Encoder (`IndicBERT` / `XLM-R`) | *Phase 2* | *Phase 2* | *Phase 2* | *Phase 2* | *TBD* | *TBD* |
-| Zero-Shot & QLoRA LLM | *Phase 2* | *Phase 2* | *Phase 2* | *Phase 2* | *TBD* | *TBD* |
+| `tfidf_logreg` (CPU) | `1.0000` | `1.0000` | `0.9668` | `0.9674` | `2.33 ms` | `3.99 ms` |
+| `tfidf_linearsvc` (CPU) | `1.0000` | `1.0000` | `0.9640` | `0.9641` | `4.91 ms` | `7.39 ms` |
+| `distilbert-mbert` Dual-Head (GPU) | `0.9778` | `0.9779` | **`0.9778`** | **`0.9777`** | **`7.46 ms`** | **`15.91 ms`** |
+| `Qwen2.5-0.5B` Zero-Shot (GPU, 120-slice) | `0.1750` | `0.0745` | `0.3583` | `0.1759` | `676.23 ms` | `—` |
+| `Qwen2.5-0.5B` LoRA SFT (GPU, 120-slice) | `0.9250` | `0.9212` | `0.9417` | `0.9414` | `1,167.80 ms` | `—` |
 
-> **Engineering Note:** Phase 1 uses `2,400` structured template-generated tickets, which is why TF-IDF reaches `1.0000` on intent. In Phase 2, we introduce noisy/paraphrased Hinglish & public Bitext-seeded test cases to benchmark real semantic generalization. See [docs/DATASET_METHODOLOGY.md](docs/DATASET_METHODOLOGY.md).
+> **Key Engineering Takeaways:**
+> 1. **LoRA Fine-Tuning Works:** Fine-tuning only `0.22%` (`1.08M`) of `Qwen2.5-0.5B` parameters boosted Intent Macro-F1 from **`0.0745` → `0.9212`** and Urgency Macro-F1 from **`0.1759` → `0.9414`** with `100%` valid JSON output.
+> 2. **Why Encoders Win Production Routing:** `distilbert-mbert` outperformed the small LLM on both accuracy (`0.9778`) and latency (`7.46 ms`, **156× faster**), making it the optimal candidate for **Phase 3 ONNX export & FastAPI serving**.
 
 ---
 
@@ -118,8 +121,8 @@ IndicSupport_AI/
 - [x] `1,500–3,000` labeled tickets (`2,400` Hindi / Marathi / Hinglish tickets with stratified `70/15/15` split)
 - [x] `scikit-learn` TF-IDF baseline built and scored (`tfidf_logreg` & `tfidf_linearsvc`)
 - [x] Phase 1 runs tracked in MLflow (`sqlite:///mlruns/mlflow.db`)
-- [ ] LoRA / QLoRA & Indic Encoder fine-tuning completed (`IndicBERT` / `Llama 3.2`)
-- [ ] Before/after comparison table (Baseline vs. Indic Encoder vs. Zero-Shot LLM vs. Fine-Tuned)
+- [x] Phase 2 fine-tuning completed (`distilbert-mbert` Dual-Head Encoder + `Qwen2.5-0.5B` LoRA SFT)
+- [x] Before/after comparison table (Baseline vs. Multilingual Encoder vs. Zero-Shot LLM vs. LoRA LLM)
 - [ ] ONNX-exported model + latency benchmark
 - [ ] FastAPI `POST /classify` endpoint + Pytest suite
 - [ ] `Dockerfile` + `docker-compose.yml` + live deployment
