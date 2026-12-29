@@ -21,10 +21,16 @@ flowchart LR
 
 ## Tech Stack
 * **Language:** Python 3.11+
-* **Deep Learning & Fine-Tuning:** PyTorch, Hugging Face (`transformers`, `peft`, `bitsandbytes`, `datasets`)
+* **Deep Learning & Fine-Tuning:** PyTorch, Hugging Face (`transformers`, `peft`, `bitsandbytes`, `datasets`), Indic Encoders (`IndicBERT` / `XLM-RoBERTa`) & Small LLMs (`Llama 3.2 1B/3B` / `Phi-3`)
 * **Baseline & Metrics:** Scikit-Learn (TF-IDF + Logistic Regression / SVM), Accuracy, Macro-F1, Per-Class F1
-* **Experiment Tracking:** MLflow (or Weights & Biases)
+* **Experiment Tracking:** MLflow
 * **Optimization & Serving:** ONNX Runtime, FastAPI, Pydantic v2, Docker
+
+---
+
+## Documentation
+* [Dataset Methodology & Architecture Rationale](docs/DATASET_METHODOLOGY.md) — Public seed sources, hybrid HI/MR/Hinglish strategy, leakage rules, and Encoder vs. LLM trade-offs.
+* [Build Plan](BUILD_PLAN.md) — Phased execution roadmap.
 
 ---
 
