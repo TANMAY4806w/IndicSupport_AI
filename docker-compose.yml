@@ -1,0 +1,14 @@
+services:
+  indicsupport-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: indicsupport-api
+    ports:
+      - "8000:8000"
+    environment:
+      - CONFIDENCE_THRESHOLD=0.80
+      - ORT_THREADS=4
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+    restart: unless-stopped

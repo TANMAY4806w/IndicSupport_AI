@@ -1,0 +1,11 @@
+.git
+.venv
+venv
+__pycache__
+.pytest_cache
+mlruns
+mlartifacts
+data/raw
+data/processed
+artifacts/hf_models
+artifacts/phase2_llm
