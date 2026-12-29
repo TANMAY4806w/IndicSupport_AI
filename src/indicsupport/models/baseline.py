@@ -15,7 +15,7 @@ import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, classification_report, f1_score
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.svm import LinearSVC
 
@@ -251,6 +251,33 @@ def train_and_log_baseline(
         model_dir.mkdir(parents=True, exist_ok=True)
         model_path = model_dir / "baseline_model.joblib"
         metrics_path = model_dir / "metrics.json"
+        cm_intent_path = model_dir / "confusion_matrix_intent.csv"
+        cm_urgency_path = model_dir / "confusion_matrix_urgency.csv"
+        errors_path = model_dir / "error_analysis.csv"
+
+        cm_intent = pd.DataFrame(
+            confusion_matrix(test_df["intent"], test_preds["intent"], labels=list(INTENT_LABELS)),
+            index=[f"true_{l}" for l in INTENT_LABELS],
+            columns=[f"pred_{l}" for l in INTENT_LABELS],
+        )
+        cm_urgency = pd.DataFrame(
+            confusion_matrix(test_df["urgency"], test_preds["urgency"], labels=list(URGENCY_LABELS)),
+            index=[f"true_{l}" for l in URGENCY_LABELS],
+            columns=[f"pred_{l}" for l in URGENCY_LABELS],
+        )
+        cm_intent.to_csv(cm_intent_path, encoding="utf-8")
+        cm_urgency.to_csv(cm_urgency_path, encoding="utf-8")
+
+        error_df = test_df[["ticket_id", "language", "source", "text", "intent", "urgency"]].copy()
+        error_df = error_df.rename(columns={"intent": "true_intent", "urgency": "true_urgency"})
+        error_df["pred_intent"] = test_preds["intent"]
+        error_df["pred_urgency"] = test_preds["urgency"]
+        error_df["confidence"] = test_preds["confidence"]
+        misclassified = error_df[
+            (error_df["true_intent"] != error_df["pred_intent"])
+            | (error_df["true_urgency"] != error_df["pred_urgency"])
+        ]
+        misclassified.to_csv(errors_path, index=False, encoding="utf-8")
 
         joblib.dump(baseline, model_path)
         with metrics_path.open("w", encoding="utf-8") as f:
@@ -275,6 +302,9 @@ def train_and_log_baseline(
             mlflow.log_metrics(metrics)
             mlflow.log_artifact(str(model_path))
             mlflow.log_artifact(str(metrics_path))
+            mlflow.log_artifact(str(cm_intent_path))
+            mlflow.log_artifact(str(cm_urgency_path))
+            mlflow.log_artifact(str(errors_path))
             run_id = run.info.run_id
 
         results.append(

@@ -36,8 +36,8 @@ All Phase 1 experiments are tracked in MLflow (`indicsupport-phase1-baseline`) u
 
 | Model | Test Intent Acc | Test Intent Macro-F1 | Test Urgency Acc | Test Urgency Macro-F1 | CPU P50 Latency | CPU P95 Latency |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `tfidf_logreg` | `1.0000` | `1.0000` | `0.9695` | `0.9697` | `4.17 ms` | `7.15 ms` |
-| `tfidf_linearsvc` | `1.0000` | `1.0000` | `0.9723` | `0.9728` | `5.30 ms` | `6.91 ms` |
+| `tfidf_logreg` | `1.0000` | `1.0000` | `0.9668` | `0.9674` | `2.33 ms` | `3.99 ms` |
+| `tfidf_linearsvc` | `1.0000` | `1.0000` | `0.9640` | `0.9641` | `4.91 ms` | `7.39 ms` |
 | Indic Encoder (`IndicBERT` / `XLM-R`) | *Phase 2* | *Phase 2* | *Phase 2* | *Phase 2* | *TBD* | *TBD* |
 | Zero-Shot & QLoRA LLM | *Phase 2* | *Phase 2* | *Phase 2* | *Phase 2* | *TBD* | *TBD* |
 

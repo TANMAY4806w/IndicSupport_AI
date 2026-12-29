@@ -50,9 +50,10 @@ TEMPLATES: dict[tuple[str, str], list[str]] = {
         "Payment failed dikha raha hai {dev} par lekin bank se {amt} kat chuka hai",
         "EMI option select nahi ho raha {pay} par {amt} ke order ke liye",
         "Yearly plan ka renewal {amt} bina notification ke charge kar liya",
+        "App crash hone ke baad bhi {pay} se {amt} kat gaya, receipt bhi nahi mili",
     ],
     ("hinglish", "technical"): [
-        "{dev} login karte hi crash ho raha hai, {dur} se open nahi ho raha",
+        "{dev} login karte hi crash ho raha hai, {dur} open nahi ho raha",
         "OTP nahi aa raha mobile par jab {dev} me sign in kar raha hu",
         "App update ke baad screen blank ho jaati hai aur payment page load nahi hota",
         "Password reset link expire dikha raha hai baar baar {dev} par",
@@ -62,6 +63,7 @@ TEMPLATES: dict[tuple[str, str], list[str]] = {
         "Search filter aur cart sync nahi ho raha {dev} me",
         "Notification alerts band ho gaye hain aur order status refresh nahi hota",
         "File download karne par corrupt PDF open ho rahi hai {dev} me",
+        "Order {ord} place karte hi {dev} hang ho gaya aur screen stuck hai",
     ],
     ("hinglish", "complaint"): [
         "Delivery boy ne bina call kiye order {ord} cancel mark kar diya, bahut ghatiya service hai",
@@ -70,9 +72,9 @@ TEMPLATES: dict[tuple[str, str], list[str]] = {
         "Support agent ne call par rude baat ki aur issue solve kiye bina disconnect kar diya",
         "Aapki service bahut slow ho gayi hai, har baar {ord} jaise orders late hote hain",
         "Fake delivery attempt dikha kar mera parcel wapas bhej diya gaya",
-        "Return pickup {dur} se pending hai, koi lene nahi aa raha",
+        "Return pickup {dur} pending hai, koi lene nahi aa raha",
         "Quality bilkul kharab nikli, jo photo me dikhaya tha wo nahi bheja",
-        "Repeatedly ticket raise kar raha hu {dur} se par sirf automated reply milta hai",
+        "Repeatedly ticket raise kar raha hu {dur} par sirf automated reply milta hai",
         "Billing aur delivery dono me itni laparwahi expect nahi thi, refund aur action chahiye",
     ],
     ("hinglish", "general"): [
@@ -268,9 +270,23 @@ def _render_ticket(lang: str, intent: str, urgency: str, rng: random.Random) -> 
     else:
         text = core
 
-    # Light realistic punctuation/casing variation for Hinglish
-    if lang == "hinglish" and rng.random() < 0.25:
-        text = text.lower()
+    # Light realistic punctuation/casing and Hinglish shorthand noise
+    if lang == "hinglish":
+        if rng.random() < 0.25:
+            text = text.lower()
+        if rng.random() < 0.30:
+            slang_map = {
+                "nahi": "nhi",
+                "jaldi": "jldi",
+                "please": "plz",
+                "mera": "mra",
+                "karo": "kro",
+                "bahut": "bht",
+                "paise": "pese",
+            }
+            for src, dst in slang_map.items():
+                if src in text and rng.random() < 0.5:
+                    text = text.replace(src, dst, 1)
     return " ".join(text.split())
 
 
@@ -378,14 +394,39 @@ def generate_and_save_dataset(
     val_ratio: float = 0.15,
     test_ratio: float = 0.15,
     seed: int = 42,
+    use_public_seed: bool = False,
+    public_seed_samples: int = 600,
 ) -> dict[str, Path]:
-    """Generate tickets, split into train/val/test, and save CSV files."""
+    """Generate hybrid (public seed + synthetic) tickets, split train/val/test, and save CSVs."""
     output_dir.mkdir(parents=True, exist_ok=True)
-    full_df = generate_tickets(
-        total_samples=total_samples,
+
+    frames: list[pd.DataFrame] = []
+    if use_public_seed:
+        from indicsupport.data.public_seed import load_bitext_hinglish_seed
+
+        raw_dir = output_dir.parent / "raw"
+        seed_df = load_bitext_hinglish_seed(
+            raw_dir=raw_dir,
+            sample_size=public_seed_samples,
+            seed=seed,
+        )
+        frames.append(seed_df)
+        synthetic_count = max(1500, total_samples - len(seed_df))
+    else:
+        synthetic_count = total_samples
+
+    syn_df = generate_tickets(
+        total_samples=synthetic_count,
         language_weights=language_weights,
         seed=seed,
     )
+    frames.append(syn_df)
+
+    full_df = pd.concat(frames, ignore_index=True)
+    full_df = full_df.drop_duplicates(subset=["text"]).sample(frac=1.0, random_state=seed).reset_index(drop=True)
+    full_df["ticket_id"] = [f"TKT-{i + 1:05d}" for i in range(len(full_df))]
+    full_df = full_df[["ticket_id", "text", "language", "intent", "urgency", "source", "char_len"]]
+
     train_df, val_df, test_df = stratified_split(
         full_df,
         train_ratio=train_ratio,

@@ -23,10 +23,13 @@ def main() -> None:
         val_ratio=cfg.val_ratio,
         test_ratio=cfg.test_ratio,
         seed=cfg.seed,
+        use_public_seed=True,
+        public_seed_samples=600,
     )
 
     full_df = pd.read_csv(paths["full"])
     print(f"Saved dataset to {cfg.output_dir} ({len(full_df)} total rows)")
+    print("\nSource distribution:\n", full_df["source"].value_counts().to_string())
     print("\nLanguage distribution:\n", full_df["language"].value_counts().to_string())
     print("\nIntent distribution:\n", full_df["intent"].value_counts().to_string())
     print("\nUrgency distribution:\n", full_df["urgency"].value_counts().to_string())
