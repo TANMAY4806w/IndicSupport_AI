@@ -131,6 +131,8 @@ IndicSupport_AI/
 
 ## Live API Demo (FastAPI Swagger UI)
 
+* **Video Walkthrough (Hinglish, Hindi & Marathi Live Classification):** [Watch Demo Video (`docs/demo/IndicSupport_AI_Demo.mp4`)](docs/demo/IndicSupport_AI_Demo.mp4)
+
 ![IndicSupport AI Swagger UI](docs/images/swagger_overview.png)
 ![Live Hinglish Classification Response](docs/images/swagger_classify_hinglish.png)
 
@@ -151,4 +153,4 @@ IndicSupport_AI/
 - [x] ONNX-exported model + latency benchmark (`onnx_fp32` & `onnx_int8` — `6.05 ms` CPU P50)
 - [x] FastAPI `POST /classify` & `GET /health` endpoints + Pytest suite
 - [x] `Dockerfile` + `docker-compose.yml` ready for deployment
-- [ ] Live cloud deployment & demo video
+- [x] Final demo video & architecture polish (`docs/demo/IndicSupport_AI_Demo.mp4`)
