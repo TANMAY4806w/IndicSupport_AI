@@ -1,5 +1,7 @@
 # IndicSupport AI
 
+[![CI](https://github.com/TANMAY4806w/IndicSupport_AI/actions/workflows/ci.yml/badge.svg)](https://github.com/TANMAY4806w/IndicSupport_AI/actions/workflows/ci.yml)
+
 > **Multilingual (Hindi / Marathi / Hinglish) Support Ticket Intent & Urgency Classifier**  
 > End-to-end MLOps pipeline benchmarking a Scikit-Learn TF-IDF baseline against a fine-tuned Indic Encoder (`IndicBERT` / `XLM-RoBERTa` + ONNX) and QLoRA Small LLM (`Llama 3.2` / `Phi-3`), tracked in MLflow and served via FastAPI + Docker.
 
