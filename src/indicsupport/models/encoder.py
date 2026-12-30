@@ -16,13 +16,16 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
 from transformers import AutoConfig, AutoModel, AutoTokenizer, get_linear_schedule_with_warmup
 
-from indicsupport.config import INTENT_LABELS, URGENCY_LABELS, Phase2Config
+from indicsupport.config import (
+    ID_TO_INTENT,
+    ID_TO_URGENCY,
+    INTENT_LABELS,
+    INTENT_TO_ID,
+    URGENCY_LABELS,
+    URGENCY_TO_ID,
+    Phase2Config,
+)
 from indicsupport.models.baseline import evaluate_predictions
-
-INTENT_TO_ID = {lbl: idx for idx, lbl in enumerate(INTENT_LABELS)}
-ID_TO_INTENT = {idx: lbl for idx, lbl in enumerate(INTENT_LABELS)}
-URGENCY_TO_ID = {lbl: idx for idx, lbl in enumerate(URGENCY_LABELS)}
-ID_TO_URGENCY = {idx: lbl for idx, lbl in enumerate(URGENCY_LABELS)}
 
 
 def _set_seed(seed: int) -> None:

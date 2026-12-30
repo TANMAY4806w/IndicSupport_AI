@@ -12,6 +12,11 @@ INTENT_LABELS: tuple[str, ...] = ("billing", "technical", "complaint", "general"
 URGENCY_LABELS: tuple[str, ...] = ("low", "medium", "high")
 LANGUAGE_LABELS: tuple[str, ...] = ("hi", "mr", "hinglish")
 
+INTENT_TO_ID: dict[str, int] = {lbl: idx for idx, lbl in enumerate(INTENT_LABELS)}
+ID_TO_INTENT: dict[int, str] = {idx: lbl for idx, lbl in enumerate(INTENT_LABELS)}
+URGENCY_TO_ID: dict[str, int] = {lbl: idx for idx, lbl in enumerate(URGENCY_LABELS)}
+ID_TO_URGENCY: dict[int, str] = {idx: lbl for idx, lbl in enumerate(URGENCY_LABELS)}
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 

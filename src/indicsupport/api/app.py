@@ -15,8 +15,7 @@ import onnxruntime as ort
 from fastapi import FastAPI, HTTPException
 from transformers import AutoTokenizer
 
-from indicsupport.config import PROJECT_ROOT
-from indicsupport.models.encoder import ID_TO_INTENT, ID_TO_URGENCY
+from indicsupport.config import ID_TO_INTENT, ID_TO_URGENCY, PROJECT_ROOT
 
 from .schemas import ClassifyRequest, ClassifyResponse, HealthResponse
 
