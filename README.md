@@ -3,7 +3,7 @@
 [![CI](https://github.com/TANMAY4806w/IndicSupport_AI/actions/workflows/ci.yml/badge.svg)](https://github.com/TANMAY4806w/IndicSupport_AI/actions/workflows/ci.yml)
 
 > **Multilingual (Hindi / Marathi / Hinglish) Support Ticket Intent & Urgency Classifier**  
-> End-to-end MLOps pipeline benchmarking a Scikit-Learn TF-IDF baseline against a fine-tuned Indic Encoder (`IndicBERT` / `XLM-RoBERTa` + ONNX) and QLoRA Small LLM (`Llama 3.2` / `Phi-3`), tracked in MLflow and served via FastAPI + Docker.
+> End-to-end MLOps pipeline benchmarking a Scikit-Learn TF-IDF baseline against a fine-tuned Multilingual Encoder (`distilbert-base-multilingual-cased` + ONNX INT8) and LoRA Small LLM (`Qwen2.5-0.5B-Instruct`), tracked in MLflow and served via FastAPI + Docker.
 
 ---
 
@@ -20,13 +20,13 @@ Indian customer support queues receive tickets in **Hindi (Devanagari)**, **Mara
 
 ```mermaid
 flowchart LR
-    D["2,400 Labeled Tickets (HI / MR / Hinglish)"] --> B["Phase 1: TF-IDF + LogReg / LinearSVC"]
-    D --> E["Phase 2A: IndicBERT / XLM-R Encoder"]
-    D --> F["Phase 2B: QLoRA Small LLM (Llama 3.2 / Phi-3)"]
+    D["2,400 Hybrid Tickets (HI / MR / Hinglish)"] --> B["Phase 1: TF-IDF + LogReg / LinearSVC"]
+    D --> E["Phase 2A: DistilBERT Dual-Head Encoder"]
+    D --> F["Phase 2B: Qwen2.5-0.5B LoRA SFT"]
     B --> M["MLflow Experiment Tracking & Eval Table"]
     E --> M
     F --> M
-    E --> O["Phase 3: ONNX Export & Latency Benchmark"]
+    E --> O["Phase 3: ONNX FP32/INT8 & CPU Benchmark"]
     O --> A["FastAPI (POST /classify) + Docker"]
 ```
 
@@ -92,22 +92,43 @@ pytest -v
 
 ```text
 IndicSupport_AI/
+├── .github/workflows/ci.yml         # GitHub Actions CI (pytest on push/PR)
 ├── configs/
-│   └── phase1.yaml                  # Dataset, TF-IDF, classifier, and MLflow config
+│   ├── phase1.yaml                  # Dataset, TF-IDF, classifier, and MLflow config
+│   └── phase2.yaml                  # Encoder & LoRA LLM training hyperparameters
 ├── docs/
-│   └── DATASET_METHODOLOGY.md       # Hybrid data strategy, schema, and snapshot stats
+│   ├── DATASET_METHODOLOGY.md       # Hybrid data strategy, schema, and snapshot stats
+│   ├── demo/IndicSupport_AI_Demo.mp4# AI-voiced Swagger UI demo walkthrough
+│   └── images/                      # FastAPI Swagger UI screenshots
 ├── data/
+│   ├── raw/                         # Cached Bitext public seed (gitignored)
 │   └── processed/                   # Generated train/val/test CSVs (gitignored)
 ├── src/indicsupport/
-│   ├── config.py                    # Typed config loader & label constants
-│   ├── data/generator.py            # HI/MR/Hinglish ticket generator + stratified splitter
-│   └── models/baseline.py           # Word + char_wb TF-IDF + LogReg/LinearSVC + MLflow
+│   ├── config.py                    # Typed config loaders & label constants
+│   ├── data/
+│   │   ├── generator.py             # HI/MR/Hinglish hybrid generator + stratified splitter
+│   │   └── public_seed.py           # Bitext Hugging Face seed loader & Hinglish adapter
+│   ├── models/
+│   │   ├── baseline.py              # Word + char_wb TF-IDF + LogReg/LinearSVC + MLflow
+│   │   ├── encoder.py               # DualHeadEncoder (DistilBERT) + FP16 training
+│   │   ├── llm.py                   # Qwen2.5-0.5B Zero-Shot & LoRA SFT + MLflow
+│   │   └── onnx_export.py           # ONNX FP32/INT8 export & CPU latency benchmark
+│   └── api/
+│       ├── app.py                   # FastAPI service (POST /classify, GET /health)
+│       └── schemas.py               # Pydantic v2 request/response schemas
 ├── scripts/
-│   ├── build_dataset.py             # CLI to generate & split dataset
-│   └── train_baseline.py            # CLI to train baselines & log to MLflow
+│   ├── build_dataset.py             # CLI to generate & split hybrid dataset
+│   ├── train_baseline.py            # CLI to train Phase 1 TF-IDF baselines
+│   ├── train_encoder.py             # CLI to fine-tune Phase 2 DualHeadEncoder
+│   ├── train_llm.py                 # CLI to benchmark Zero-Shot & LoRA LLM
+│   ├── generate_phase2_report.py    # CLI to build unified Phase 1 vs Phase 2 table
+│   └── export_onnx.py               # CLI to export ONNX FP32/INT8 & benchmark CPU
 ├── tests/
 │   ├── test_dataset.py              # Schema, uniqueness, and split-leakage tests
-│   └── test_baseline.py             # End-to-end training & single-ticket inference tests
+│   ├── test_baseline.py             # End-to-end training & single-ticket inference tests
+│   └── test_api.py                  # FastAPI /health, /classify, and validation tests
+├── Dockerfile
+├── docker-compose.yml
 ├── pyproject.toml
 └── requirements.txt
 ```
@@ -116,16 +137,28 @@ IndicSupport_AI/
 
 ## Tech Stack
 * **Language:** Python 3.11+
-* **Deep Learning & Fine-Tuning:** PyTorch, Hugging Face (`transformers`, `peft`, `bitsandbytes`, `datasets`), Indic Encoders (`IndicBERT` / `XLM-RoBERTa`) & Small LLMs (`Llama 3.2 1B/3B` / `Phi-3`)
-* **Baseline & Metrics:** Scikit-Learn (TF-IDF + Logistic Regression / SVM), Accuracy, Macro-F1, Per-Class F1
+* **Deep Learning & Fine-Tuning:** PyTorch, Hugging Face (`transformers`, `peft`, `accelerate`, `datasets`), `distilbert-base-multilingual-cased` & `Qwen2.5-0.5B-Instruct`
+* **Baseline & Metrics:** Scikit-Learn (TF-IDF + Logistic Regression / LinearSVC), Accuracy, Macro-F1, Per-Class F1
 * **Experiment Tracking:** MLflow
-* **Optimization & Serving:** ONNX Runtime, FastAPI, Pydantic v2, Docker
+* **Optimization & Serving:** ONNX, ONNX Runtime (INT8 Dynamic Quantization), FastAPI, Pydantic v2, Docker, GitHub Actions
 
 ---
 
 ## API Contract (`POST /classify`)
-* **Input:** `{"text": "Mera payment kat gaya par order confirm nahi hua"}`
-* **Output:** `{"intent": "billing", "urgency": "high", "confidence": 0.974, "route_decision": "auto_route", "model_backend": "onnx_int8", "latency_ms": 6.05}`
+* **Input:** `{"text": "Mera ₹499 UPI se kat gaya par order confirm nahi hua, urgent!"}`
+* **Output:**
+```json
+{
+  "intent": "billing",
+  "urgency": "high",
+  "confidence": 0.974,
+  "intent_confidence": 0.9923,
+  "urgency_confidence": 0.974,
+  "route_decision": "auto_route",
+  "model_backend": "onnx_int8",
+  "latency_ms": 6.05
+}
+```
 
 ---
 

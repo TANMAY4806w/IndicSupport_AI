@@ -63,21 +63,22 @@ Every row in `data/processed/{tickets_full,train,val,test}.csv` follows this con
 
 ---
 
-## 3. Current Dataset Snapshot (`v1` — `2,400` Tickets)
+## 3. Current Dataset Snapshot (`v2` Hybrid — `2,400` Tickets)
 
-* **Total rows:** `2,400` unique tickets (`train.csv`: `1,679`, `val.csv`: `360`, `test.csv`: `361`)
-* **Character length (`char_len`):** min `40`, 25th percentile `78`, median `89`, mean `89.8`, 75th percentile `102`, max `150`
-* **Urgency distribution:** `medium` (`938`), `high` (`857`), `low` (`605`)
+* **Total rows:** `2,400` unique tickets (`1,800` `synthetic_multilingual_v1` + `600` `bitext_hinglish_adapted`)
+* **Splits:** `train.csv`: `1,679`, `val.csv`: `360`, `test.csv`: `361`
+* **Character length (`char_len`):** min `23`, 25th percentile `73`, median `85`, mean `85.6`, 75th percentile `98`, max `152`
+* **Urgency distribution:** `medium` (`953`), `high` (`859`), `low` (`588`)
 
 ### Intent × Language Breakdown
 
 | Intent | Hindi (`hi`) | Hinglish (`hinglish`) | Marathi (`mr`) | Total |
 | :--- | :---: | :---: | :---: | :---: |
-| `billing` | 191 | 256 | 153 | **600** |
-| `complaint` | 232 | 203 | 165 | **600** |
-| `general` | 188 | 263 | 149 | **600** |
-| `technical` | 198 | 247 | 155 | **600** |
-| **Total** | **809** | **969** | **622** | **2,400** |
+| `billing` | 146 | 337 | 117 | **600** |
+| `complaint` | 160 | 337 | 103 | **600** |
+| `general` | 157 | 339 | 104 | **600** |
+| `technical` | 166 | 325 | 109 | **600** |
+| **Total** | **629** | **1,338** | **433** | **2,400** |
 
 ### Representative Sample Tickets
 
@@ -85,7 +86,7 @@ Every row in `data/processed/{tickets_full,train,val,test}.csv` follows this con
 | :--- | :--- | :--- | :--- |
 | `hi` | `technical` | `medium` | नोटिफिकेशन बंद हो गए हैं और ऑर्डर स्टेटस अपडेट नहीं हो रहा — जल्दी मदद करें। |
 | `hi` | `complaint` | `medium` | एक समस्या है: आपकी सर्विस बहुत धीमी है, हर बार #TXN-7712 जैसे ऑर्डर समय पर नहीं आते जल्दी मदद करें। |
-| `hinglish` | `complaint` | `medium` | Hi team, Repeatedly ticket raise kar raha hu subah se se par sirf automated reply milta hai update de dijiye. |
+| `hinglish` | `complaint` | `medium` | Hi team, Repeatedly ticket raise kar raha hu subah se par sirf automated reply milta hai update de dijiye. |
 | `hinglish` | `general` | `low` | Order #ORD-4821 ka delivery status aur expected date check karna tha — bas jaankari chahiye thi. |
 | `mr` | `general` | `medium` | एक अडचण आहे: ऑर्डर #ORD-4821 ची डिलिव्हरी स्थिती आणि अंदाजे तारीख तपासायची होती. |
 | `mr` | `general` | `low` | नमस्कार, mobile app मधून जीएसटी इनव्हॉइस पीडीएफ कशी डाउनलोड करावी. |
