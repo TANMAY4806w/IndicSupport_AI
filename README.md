@@ -125,7 +125,14 @@ IndicSupport_AI/
 
 ## API Contract (`POST /classify`)
 * **Input:** `{"text": "Mera payment kat gaya par order confirm nahi hua"}`
-* **Output:** `{"intent": "billing", "urgency": "high", "confidence": 0.94, "latency_ms": 28.4}`
+* **Output:** `{"intent": "billing", "urgency": "high", "confidence": 0.974, "route_decision": "auto_route", "model_backend": "onnx_int8", "latency_ms": 6.05}`
+
+---
+
+## Live API Demo (FastAPI Swagger UI)
+
+![IndicSupport AI Swagger UI](docs/images/swagger_overview.png)
+![Live Hinglish Classification Response](docs/images/swagger_classify_hinglish.png)
 
 ---
 
